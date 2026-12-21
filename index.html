@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>International Jobs Index · API and MCP documentation</title>
+<meta name="description" content="Search 1.8 million active job listings across 234 countries through one REST API and MCP server: national employment services, African job boards and 16,000 employer career sites.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="brand" href="#overview">International Jobs Index</a>
+  <span class="tag">Docs · v0 preview</span>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+  <p class="toc-head">Guide</p>
+  <a href="#overview">Overview</a>
+  <a href="#access">Access</a>
+  <a href="#quickstart">Quickstart</a>
+  <p class="toc-head">Reference</p>
+  <a href="#search">Search jobs</a>
+  <a href="#get">Get a job</a>
+  <a href="#changes">Change feed</a>
+  <a href="#mcp">MCP tools</a>
+  <a href="#job">Job object</a>
+  <a href="#freshness">Freshness</a>
+  <a href="#errors">Errors</a>
+  <p class="toc-head">Data</p>
+  <a href="#coverage">Coverage</a>
+  <a href="#sources">Sources</a>
+  <a href="#rules">How listings are kept</a>
+</nav>
+
+<main id="main">
+
+<section id="overview">
+  <h1>One search over the world's open vacancies</h1>
+  <p class="lede">The International Jobs Index collects active job listings from national employment services, regional job boards and employer career sites, and serves them through a read-only REST API and an MCP server with the same contract.</p>
+  <ul class="stats" aria-label="Index size on 21 December 2026">
+    <li><strong>1.8M</strong><span>active listings</span></li>
+    <li><strong>234</strong><span>countries</span></li>
+    <li><strong>16,207</strong><span>employer career sites</span></li>
+    <li><strong>15</strong><span>national and regional sources</span></li>
+  </ul>
+  <p>Every listing links back to the original posting. The index doesn't host applications: <code>application_url</code> always points at the source.</p>
+</section>
+
+<section id="access">
+  <h2>Access</h2>
+  <div class="note"><strong>Private preview.</strong> The API and MCP server aren't open to the public yet. Access is arranged individually during the preview; the base URL is shared with access. Examples on this page use <code>$BASE_URL</code>.</div>
+  <p>All endpoints are read-only <code>GET</code> requests that return JSON. Timestamps are ISO 8601 in UTC.</p>
+</section>
+
+<section id="quickstart">
+  <h2>Quickstart</h2>
+  <p>Find nursing jobs in Nigeria, newest first:</p>
+<pre><code>curl "$BASE_URL/jobs?q=nurse&amp;country=NG&amp;sort=newest&amp;limit=20"</code></pre>
+  <p>Fetch the next page by sending <code>next_cursor</code> back with the same filters:</p>
+<pre><code>curl "$BASE_URL/jobs?q=nurse&amp;country=NG&amp;sort=newest&amp;limit=20&amp;cursor=$NEXT_CURSOR"</code></pre>
+  <p>Jobs posted this week in Nairobi's timezone:</p>
+<pre><code>curl "$BASE_URL/jobs?country=KE&amp;posted_window=this_week&amp;timezone=Africa/Nairobi"</code></pre>
+</section>
+
+<section id="search">
+  <h2>Search jobs</h2>
+  <p class="endpoint"><span class="verb">GET</span> <code>/jobs</code> <span class="alt">MCP: <code>search_jobs</code></span></p>
+  <p>Returns active listings that match the filters. All parameters are optional; with none, you get the newest active listings across the index.</p>
+
+  <h3>Parameters</h3>
+  <div class="table"><table>
+    <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>q</code></td><td>string, ≤200</td><td>Search text, matched against title, employer, occupation and description. Supports quoted phrases, <code>OR</code> and <code>-exclude</code>. Terms containing <code>+</code> or <code>#</code> (<code>c++</code>, <code>c#</code>) are matched literally against title and occupation.</td></tr>
+      <tr><td><code>country</code></td><td>ISO 3166-1 alpha-2</td><td>Two-letter country code, e.g. <code>NG</code>, <code>DE</code>. Case-insensitive. A listing with several countries matches any of them.</td></tr>
+      <tr><td><code>employment_type</code></td><td>string</td><td>Exact match, case-insensitive. Values come from each source, so they vary.</td></tr>
+      <tr><td><code>posted_window</code></td><td>enum</td><td><code>24h</code>, <code>7d</code>, <code>30d</code> (rolling), or <code>today</code>, <code>this_week</code> (calendar, in <code>timezone</code>; weeks start on Monday).</td></tr>
+      <tr><td><code>posted_since</code></td><td>datetime</td><td>Earliest original posting time, with a UTC offset. Combines with <code>posted_window</code> (the narrower bound wins).</td></tr>
+      <tr><td><code>posted_before</code></td><td>datetime</td><td>Latest original posting time, with a UTC offset. Must be after <code>posted_since</code>.</td></tr>
+      <tr><td><code>timezone</code></td><td>IANA name</td><td>Used by <code>today</code> and <code>this_week</code>. Default <code>UTC</code>.</td></tr>
+      <tr><td><code>sort</code></td><td>enum</td><td><code>relevance</code> (default) or <code>newest</code>.</td></tr>
+      <tr><td><code>limit</code></td><td>1–100</td><td>Page size. Default 20.</td></tr>
+      <tr><td><code>cursor</code></td><td>string</td><td>The <code>next_cursor</code> from the previous page.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>Ranking and paging</h3>
+  <ul>
+    <li><strong>Relevance</strong> ranks listings that match in the title, employer or occupation above listings that match only in the description. For common words it ranks the newest 1,000 matches; use <code>sort=newest</code> to page through every match.</li>
+    <li><strong>Newest</strong> orders by original posting date. Listings without a known posting date come last.</li>
+    <li>Posting-date filters exclude listings whose original posting date is unknown. A repost, edit or re-check never moves a listing's original date.</li>
+    <li>A cursor is tied to its filters and to the response's <code>as_of</code> time, so results stay consistent across pages. Send it with the same filters; a cursor used with different filters returns <code>400</code>.</li>
+  </ul>
+
+  <h3>Response</h3>
+<pre><code>{
+  "items": [
+    {
+      "job_id": "8c2f5166-5f61-5b86-a34f-476c3f8ae427",
+      "scope": "hotnigerianjobs",
+      "title": "Nurse",
+      "employer": "Aster Bloom Academy",
+      "occupation": null,
+      "employment_type": null,
+      "country": "NG",
+      "countries": ["NG"],
+      "municipality": null,
+      "region": "Edo",
+      "remote": false,
+      "application_url": "https://www.hotnigerianjobs.com/hotjobs/1010595/nurse-at-aster-bloom-academy.html",
+      "also_listed_at": [],
+      "original_publication": "2026-12-21T23:59:59+00:00",
+      "publication_start": "2026-12-21T23:59:59Z",
+      "publication_end": null,
+      "discovered": "2026-12-21T08:37:41.781526Z",
+      "verified": "2026-12-21T14:38:02.164227Z",
+      "expires": "2027-01-20T23:59:59Z",
+      "active": true
+    }
+  ],
+  "filters": { "q": "nurse", "country": "NG", "sort": "newest", "limit": 1, "timezone": "UTC", … },
+  "posted_since": null,
+  "posted_before": null,
+  "as_of": "2026-12-21T16:58:42.089156Z",
+  "freshness": [ { "scope": "hotnigerianjobs", "status": "fresh", … }, … ],
+  "next_cursor": "gAAAAAB…"
+}</code></pre>
+  <p><code>filters</code> echoes the filters that were applied, after normalization. <code>posted_since</code> and <code>posted_before</code> are the resolved bounds, including any <code>posted_window</code>. <code>next_cursor</code> is <code>null</code> on the last page.</p>
+</section>
+
+<section id="get">
+  <h2>Get a job</h2>
+  <p class="endpoint"><span class="verb">GET</span> <code>/jobs/{job_id}</code> <span class="alt">MCP: <code>get_job</code></span></p>
+  <p>Looks up one listing by its stable <code>job_id</code>. The response is <code>{ "job": Job, "as_of": …, "freshness": [...] }</code>. A listing that closed recently comes back with <code>"active": false</code>; one that closed long ago, or an unknown ID, returns <code>404</code>.</p>
+<pre><code>curl "$BASE_URL/jobs/8c2f5166-5f61-5b86-a34f-476c3f8ae427"</code></pre>
+  <p>IDs are stable. If two listings are later found to be the same vacancy and merged, the old ID resolves to the surviving one.</p>
+</section>
+
+<section id="changes">
+  <h2>Change feed</h2>
+  <p class="endpoint"><span class="verb">GET</span> <code>/jobs/changes</code> <span class="alt">MCP: <code>list_job_changes</code></span></p>
+  <div class="note"><strong>Preview scope:</strong> the change feed currently covers Sweden (JobTech). Other sources will join it.</div>
+  <p>An ordered log of vacancy events, for keeping a copy in sync or sending alerts. It accepts the same filters as search (except <code>sort</code>) and only returns events for listings that match them.</p>
+  <div class="table"><table>
+    <thead><tr><th>Name</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>q</code>, <code>country</code>, <code>employment_type</code>, <code>posted_*</code>, <code>timezone</code></td><td></td><td>As for search.</td></tr>
+      <tr><td><code>include_initial_import</code></td><td>boolean</td><td>Include events from a source's first load. Default <code>false</code>, so a newly added source doesn't flood new-job alerts.</td></tr>
+      <tr><td><code>limit</code></td><td>1–100</td><td>Default 50.</td></tr>
+      <tr><td><code>cursor</code></td><td>string</td><td>The previous <code>next_cursor</code>.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Event kinds</h3>
+  <div class="table"><table>
+    <thead><tr><th>Kind</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>discovered</code></td><td>A new listing appeared.</td></tr>
+      <tr><td><code>updated</code></td><td>The listing changed; <code>changed_fields</code> names the fields.</td></tr>
+      <tr><td><code>closed</code></td><td>The listing was removed at the source, or missed from two complete inventories in a row.</td></tr>
+      <tr><td><code>reopened</code></td><td>A closed listing came back.</td></tr>
+      <tr><td><code>withdrawn</code></td><td>The listing no longer matches your filters or can no longer be delivered. Remove it from your copy.</td></tr>
+      <tr><td><code>merged</code>, <code>unmerged</code></td><td>Two IDs were found to be one vacancy (or were split again). <code>related_job_id</code> names the other ID.</td></tr>
+      <tr><td><code>initial_import</code></td><td>Part of a source's first load (only with <code>include_initial_import=true</code>).</td></tr>
+    </tbody>
+  </table></div>
+<pre><code>{
+  "items": [
+    {
+      "job_id": "ab8d2812-eb46-50c4-9a98-445c8fb54f87",
+      "scope": "jobtech",
+      "kind": "closed",
+      "recorded_at": "2026-12-06T15:40:35.627919Z",
+      "related_job_id": null,
+      "changed_fields": [],
+      "new_job_alert_eligible": false
+    }
+  ],
+  "filters": { … },
+  "as_of": "2026-12-21T16:59:06.003196Z",
+  "freshness": [ { "scope": "jobtech", "status": "fresh", … } ],
+  "has_more": true,
+  "next_cursor": "gAAAAABr…"
+}</code></pre>
+  <p><strong>Always store and resend <code>next_cursor</code>, even when <code>items</code> is empty</strong>: it records how far you've read. Poll again when <code>has_more</code> is <code>false</code>. If a cursor is rejected, restart the feed without one. Event bodies carry no listing content: call <a href="#get">Get a job</a> for the current state.</p>
+</section>
+
+<section id="mcp">
+  <h2>MCP tools</h2>
+  <p>The MCP server exposes the same three operations as tools for AI assistants. All three are read-only.</p>
+  <div class="table"><table>
+    <thead><tr><th>Tool</th><th>Arguments</th><th>Returns</th></tr></thead>
+    <tbody>
+      <tr><td><code>search_jobs</code></td><td><code>filters</code> (object with the search parameters above, without <code>cursor</code>), <code>cursor</code></td><td>Search page</td></tr>
+      <tr><td><code>get_job</code></td><td><code>job_id</code></td><td>Job detail</td></tr>
+      <tr><td><code>list_job_changes</code></td><td><code>filters</code> (change-feed parameters), <code>cursor</code></td><td>Change page</td></tr>
+    </tbody>
+  </table></div>
+<pre><code>{
+  "name": "search_jobs",
+  "arguments": {
+    "filters": { "q": "data analyst", "country": "KE", "posted_window": "7d" }
+  }
+}</code></pre>
+  <p>Errors (an invalid cursor, an unknown job, the index being unavailable) come back as tool errors with the same messages as the REST API.</p>
+</section>
+
+<section id="job">
+  <h2>Job object</h2>
+  <div class="table"><table>
+    <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td><code>job_id</code></td><td>UUID</td><td>Stable vacancy ID.</td></tr>
+      <tr><td><code>scope</code></td><td>string</td><td>Where the listing comes from: a source name (<code>ba</code>, <code>jobberman</code>) or <code>provider:board</code> for an employer career site (<code>greenhouse:acme</code>).</td></tr>
+      <tr><td><code>title</code></td><td>string</td><td>As published.</td></tr>
+      <tr><td><code>employer</code></td><td>string | null</td><td>Hiring organization, when the source gives one.</td></tr>
+      <tr><td><code>occupation</code></td><td>string | null</td><td>The source's occupation label. Many listings have none; they are still searchable.</td></tr>
+      <tr><td><code>employment_type</code></td><td>string | null</td><td>The source's employment type label.</td></tr>
+      <tr><td><code>country</code></td><td>string | null</td><td>First country of the listing (ISO alpha-2).</td></tr>
+      <tr><td><code>countries</code></td><td>string[]</td><td>Every country the listing names.</td></tr>
+      <tr><td><code>municipality</code>, <code>region</code></td><td>string | null</td><td>Location detail, when known.</td></tr>
+      <tr><td><code>remote</code></td><td>boolean</td><td>The source marks the role as remote.</td></tr>
+      <tr><td><code>application_url</code></td><td>URL</td><td>Where to read and apply: the original posting.</td></tr>
+      <tr><td><code>also_listed_at</code></td><td>URL[]</td><td>The same vacancy on other sites, folded into this listing.</td></tr>
+      <tr><td><code>original_publication</code></td><td>string | null</td><td>The original posting date as the source gave it, at its own precision.</td></tr>
+      <tr><td><code>publication_start</code>, <code>publication_end</code></td><td>datetime | null</td><td>Normalized posting time, or the posting period when the source gives only a range.</td></tr>
+      <tr><td><code>discovered</code></td><td>datetime</td><td>When the index first saw the vacancy.</td></tr>
+      <tr><td><code>verified</code></td><td>datetime</td><td>When the listing was last confirmed at its source.</td></tr>
+      <tr><td><code>expires</code></td><td>datetime | null</td><td>Application deadline or end of publication, when known.</td></tr>
+      <tr><td><code>active</code></td><td>boolean</td><td>Open at the source and not past <code>expires</code>.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="freshness">
+  <h2>Freshness</h2>
+  <p>Every response lists the sources it drew from, with the time of their last complete inventory. Employer career sites are grouped by provider (<code>ashby:*</code>, <code>greenhouse:*</code>).</p>
+<pre><code>{ "scope": "brightermonday-ke", "last_complete": "2026-12-21T15:19:47Z",
+  "checkpoint": null, "checked_at": "2026-12-21T16:58:42Z", "status": "fresh" }</code></pre>
+  <p><code>status</code> is <code>fresh</code>, <code>stale</code> or <code>uninitialized</code>. A source is only searched while its last complete inventory is within two of its polling intervals; a source that falls behind drops out of results until it catches up, so you never get listings that may have closed long ago. <code>checkpoint</code> is set for streamed sources (JobTech) and gives the position the stream has been read to.</p>
+</section>
+
+<section id="errors">
+  <h2>Errors</h2>
+  <div class="table"><table>
+    <thead><tr><th>Status</th><th>When</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr><td><code>400</code></td><td>The cursor is invalid or belongs to other filters.</td><td>Restart without a cursor.</td></tr>
+      <tr><td><code>404</code></td><td>Unknown <code>job_id</code>.</td><td>—</td></tr>
+      <tr><td><code>422</code></td><td>A parameter failed validation; <code>detail</code> lists each problem.</td><td>Fix the request.</td></tr>
+      <tr><td><code>503</code></td><td><code>Job inventory is unavailable.</code> The query timed out or the index is under maintenance.</td><td>Retry with backoff.</td></tr>
+      <tr><td><code>503</code></td><td><code>Job inventory verification is overdue.</code> The listing's source is behind on its re-reads.</td><td>Retry after the source's next sync.</td></tr>
+    </tbody>
+  </table></div>
+<pre><code>{"detail":[{"type":"string_pattern_mismatch","loc":["query","country"],
+  "msg":"String should match pattern '^[A-Za-z]{2}$'","input":"NGA"}]}</code></pre>
+</section>
+
+<section id="coverage">
+  <h2>Coverage</h2>
+  <p>Active listings available through the API on 21 December 2026. Counts change through the day as sources are re-read.</p>
+  <div class="cols">
+    <div class="table"><table class="num">
+      <caption>Largest countries</caption>
+      <thead><tr><th>Country</th><th>Listings</th></tr></thead>
+      <tbody>
+        <tr><td>Germany</td><td>969,833</td></tr>
+        <tr><td>United States</td><td>157,554</td></tr>
+        <tr><td>Switzerland</td><td>51,559</td></tr>
+        <tr><td>Sweden</td><td>51,009</td></tr>
+        <tr><td>Czechia</td><td>40,099</td></tr>
+        <tr><td>Canada</td><td>31,356</td></tr>
+        <tr><td>Belgium</td><td>26,839</td></tr>
+        <tr><td>United Kingdom</td><td>25,439</td></tr>
+        <tr><td>Nigeria</td><td>23,888</td></tr>
+        <tr><td>France</td><td>23,542</td></tr>
+        <tr><td>India</td><td>21,373</td></tr>
+        <tr><td>Poland</td><td>20,359</td></tr>
+      </tbody>
+    </table></div>
+    <div class="table"><table class="num">
+      <caption>Africa</caption>
+      <thead><tr><th>Country</th><th>Listings</th></tr></thead>
+      <tbody>
+        <tr><td>Nigeria</td><td>23,888</td></tr>
+        <tr><td>Kenya</td><td>4,270</td></tr>
+        <tr><td>Morocco</td><td>3,660</td></tr>
+        <tr><td>Ghana</td><td>1,907</td></tr>
+        <tr><td>South Africa</td><td>1,692</td></tr>
+        <tr><td>Egypt</td><td>1,619</td></tr>
+        <tr><td>Uganda</td><td>1,583</td></tr>
+        <tr><td>Rwanda</td><td>102</td></tr>
+        <tr><td>Tanzania</td><td>76</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <p>234 countries have at least one listing. Employer career sites supply most of the coverage outside the countries with a national source.</p>
+</section>
+
+<section id="sources">
+  <h2>Sources</h2>
+  <h3>National employment services</h3>
+  <div class="table"><table>
+    <thead><tr><th>Scope</th><th>Source</th><th>Country</th><th>Re-read</th></tr></thead>
+    <tbody>
+      <tr><td><code>ba</code></td><td>Bundesagentur für Arbeit (Jobbörse)</td><td>Germany</td><td>Daily</td></tr>
+      <tr><td><code>jobtech</code></td><td>Arbetsförmedlingen JobTech</td><td>Sweden</td><td>Every 15 minutes</td></tr>
+      <tr><td><code>jobroom</code></td><td>Job-Room (SECO)</td><td>Switzerland</td><td>Daily</td></tr>
+      <tr><td><code>mpsv</code></td><td>MPSV open data</td><td>Czechia</td><td>Daily</td></tr>
+      <tr><td><code>cbop</code></td><td>Centralna Baza Ofert Pracy</td><td>Poland</td><td>Daily</td></tr>
+      <tr><td><code>tyomarkkinatori</code></td><td>Työmarkkinatori</td><td>Finland</td><td>Daily</td></tr>
+      <tr><td><code>forem</code></td><td>Le Forem</td><td>Belgium (Wallonia)</td><td>Daily</td></tr>
+      <tr><td><code>nva</code></td><td>NVA open data</td><td>Latvia</td><td>Daily</td></tr>
+    </tbody>
+  </table></div>
+  <h3>African job boards</h3>
+  <div class="table"><table>
+    <thead><tr><th>Scope</th><th>Source</th><th>Country</th><th>Re-read</th></tr></thead>
+    <tbody>
+      <tr><td><code>jobberman</code></td><td>Jobberman</td><td>Nigeria</td><td>Every 6 hours</td></tr>
+      <tr><td><code>jobberman-gh</code></td><td>Jobberman</td><td>Ghana</td><td>Every 6 hours</td></tr>
+      <tr><td><code>brightermonday-ke</code></td><td>BrighterMonday</td><td>Kenya</td><td>Every 6 hours</td></tr>
+      <tr><td><code>brightermonday-ug</code></td><td>BrighterMonday</td><td>Uganda</td><td>Every 6 hours</td></tr>
+      <tr><td><code>hotnigerianjobs</code></td><td>HotNigerianJobs</td><td>Nigeria</td><td>Every 6 hours</td></tr>
+      <tr><td><code>myjobmag</code></td><td>MyJobMag</td><td>Nigeria</td><td>Every 12 hours</td></tr>
+      <tr><td><code>nelex</code></td><td>NELEX</td><td>Nigeria</td><td>Daily</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Employer career sites</h3>
+  <p>16,207 employers' own job boards, re-read every 6 hours: Greenhouse, Ashby, Lever, SmartRecruiters, Teamtailor, Personio, BambooHR, Breezy HR and Workable. Their scope is <code>provider:board</code>.</p>
+</section>
+
+<section id="rules">
+  <h2>How listings are kept</h2>
+  <ul>
+    <li><strong>Complete inventories only.</strong> Each source is re-read in full. A partial or failed read changes nothing; the last complete inventory stays in place.</li>
+    <li><strong>Careful closing.</strong> A listing closes when the source removes it, or after it is missing from two complete inventories in a row, so one bad read can't close it. Listings past their deadline drop out at query time.</li>
+    <li><strong>Re-checked before you see it.</strong> Each page of search results is checked against the live inventory, so a closed listing disappears straight away.</li>
+    <li><strong>Duplicates folded.</strong> When the same vacancy is posted on several Nigerian job sites, it's shown once, with the other links in <code>also_listed_at</code>.</li>
+    <li><strong>Original dates preserved.</strong> Reposts, edits and re-checks never change <code>original_publication</code>. Listings with no known posting date are kept but excluded from posting-date filters.</li>
+  </ul>
+</section>
+
+<footer class="foot">
+  <p>International Jobs Index · API v0 (preview) · Figures as of 21 December 2026.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>
