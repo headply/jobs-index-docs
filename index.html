@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>International Jobs Index · API and MCP documentation</title>
-<meta name="description" content="Search 1.8 million active job listings across 234 countries through one REST API and MCP server: national employment services, African job boards and 16,000 employer career sites.">
+<meta name="description" content="Search 1.9 million active job listings through one REST API and MCP server: national employment services, African job boards and 15,500 employer career sites.">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -39,10 +39,10 @@
 <section id="overview">
   <h1>One search over the world's open vacancies</h1>
   <p class="lede">The International Jobs Index collects active job listings from national employment services, regional job boards and employer career sites, and serves them through a read-only REST API and an MCP server with the same contract.</p>
-  <ul class="stats" aria-label="Index size on 21 December 2026">
-    <li><strong>1.8M</strong><span>active listings</span></li>
-    <li><strong>234</strong><span>countries</span></li>
-    <li><strong>16,207</strong><span>employer career sites</span></li>
+  <ul class="stats" aria-label="Index size on 22 December 2026">
+    <li><strong>1.9M</strong><span>active listings</span></li>
+    <li><strong>119</strong><span>countries with 100+ listings</span></li>
+    <li><strong>15,574</strong><span>employer career sites</span></li>
     <li><strong>15</strong><span>national and regional sources</span></li>
   </ul>
   <p>Every listing links back to the original posting. The index doesn't host applications: <code>application_url</code> always points at the source.</p>
@@ -259,43 +259,46 @@
 
 <section id="coverage">
   <h2>Coverage</h2>
-  <p>Active listings available through the API on 21 December 2026. Counts change through the day as sources are re-read.</p>
+  <p>Active listings available through the API on 22 December 2026. Counts change through the day as sources are re-read.</p>
   <div class="cols">
     <div class="table"><table class="num">
       <caption>Largest countries</caption>
       <thead><tr><th>Country</th><th>Listings</th></tr></thead>
       <tbody>
-        <tr><td>Germany</td><td>969,833</td></tr>
-        <tr><td>United States</td><td>157,554</td></tr>
-        <tr><td>Switzerland</td><td>51,559</td></tr>
-        <tr><td>Sweden</td><td>51,009</td></tr>
-        <tr><td>Czechia</td><td>40,099</td></tr>
-        <tr><td>Canada</td><td>31,356</td></tr>
-        <tr><td>Belgium</td><td>26,839</td></tr>
-        <tr><td>United Kingdom</td><td>25,439</td></tr>
-        <tr><td>Nigeria</td><td>23,888</td></tr>
-        <tr><td>France</td><td>23,542</td></tr>
-        <tr><td>India</td><td>21,373</td></tr>
-        <tr><td>Poland</td><td>20,359</td></tr>
+        <tr><td>Germany</td><td>990,055</td></tr>
+        <tr><td>United States</td><td>294,406</td></tr>
+        <tr><td>Switzerland</td><td>53,993</td></tr>
+        <tr><td>Sweden</td><td>52,781</td></tr>
+        <tr><td>Czechia</td><td>40,359</td></tr>
+        <tr><td>United Kingdom</td><td>38,266</td></tr>
+        <tr><td>Belgium</td><td>27,931</td></tr>
+        <tr><td>Nigeria</td><td>26,824</td></tr>
+        <tr><td>France</td><td>24,525</td></tr>
+        <tr><td>India</td><td>23,943</td></tr>
+        <tr><td>Canada</td><td>22,487</td></tr>
+        <tr><td>Poland</td><td>22,056</td></tr>
       </tbody>
     </table></div>
     <div class="table"><table class="num">
       <caption>Africa</caption>
       <thead><tr><th>Country</th><th>Listings</th></tr></thead>
       <tbody>
-        <tr><td>Nigeria</td><td>23,888</td></tr>
-        <tr><td>Kenya</td><td>4,270</td></tr>
-        <tr><td>Morocco</td><td>3,660</td></tr>
-        <tr><td>Ghana</td><td>1,907</td></tr>
-        <tr><td>South Africa</td><td>1,692</td></tr>
-        <tr><td>Egypt</td><td>1,619</td></tr>
-        <tr><td>Uganda</td><td>1,583</td></tr>
-        <tr><td>Rwanda</td><td>102</td></tr>
-        <tr><td>Tanzania</td><td>76</td></tr>
+        <tr><td>Nigeria</td><td>26,824</td></tr>
+        <tr><td>Kenya</td><td>4,612</td></tr>
+        <tr><td>Egypt</td><td>3,940</td></tr>
+        <tr><td>South Africa</td><td>3,123</td></tr>
+        <tr><td>Ghana</td><td>1,989</td></tr>
+        <tr><td>Uganda</td><td>1,629</td></tr>
+        <tr><td>Morocco</td><td>1,133</td></tr>
+        <tr><td>Tunisia</td><td>514</td></tr>
+        <tr><td>Mauritius</td><td>234</td></tr>
+        <tr><td>Ethiopia</td><td>231</td></tr>
+        <tr><td>Rwanda</td><td>143</td></tr>
+        <tr><td>Tanzania</td><td>115</td></tr>
       </tbody>
     </table></div>
   </div>
-  <p>234 countries have at least one listing. Employer career sites supply most of the coverage outside the countries with a national source.</p>
+  <p>Listings name 232 countries and territories (ISO 3166-1 codes, plus Kosovo), but many have only a handful: 204 have at least 10 listings, 119 at least 100 and 63 at least 1,000. About 150,000 listings (8%) name no country, so a <code>country</code> filter doesn't return them. A listing that names several countries counts in each. Employer career sites supply most of the coverage outside the countries with a national source.</p>
 </section>
 
 <section id="sources">
@@ -328,7 +331,7 @@
     </tbody>
   </table></div>
   <h3>Employer career sites</h3>
-  <p>16,207 employers' own job boards, re-read every 6 hours: Greenhouse, Ashby, Lever, SmartRecruiters, Teamtailor, Personio, BambooHR, Breezy HR and Workable. Their scope is <code>provider:board</code>.</p>
+  <p>15,574 employers' own job boards, re-read every 6 hours: Greenhouse, Ashby, Lever, SmartRecruiters, Teamtailor, Personio, BambooHR, Breezy HR and Workable. Their scope is <code>provider:board</code>.</p>
 </section>
 
 <section id="rules">
@@ -343,7 +346,7 @@
 </section>
 
 <footer class="foot">
-  <p>International Jobs Index · API v0 (preview) · Figures as of 21 December 2026.</p>
+  <p>International Jobs Index · API v0 (preview) · Figures as of 22 December 2026.</p>
 </footer>
 </main>
 </div>
