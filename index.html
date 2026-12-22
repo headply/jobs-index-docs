@@ -42,8 +42,8 @@
   <ul class="stats" aria-label="Index size on 22 December 2026">
     <li><strong>1.9M</strong><span>active listings</span></li>
     <li><strong>119</strong><span>countries with 100+ listings</span></li>
-    <li><strong>15,574</strong><span>employer career sites</span></li>
-    <li><strong>15</strong><span>national and regional sources</span></li>
+    <li><strong>15,506</strong><span>employer career sites</span></li>
+    <li><strong>18</strong><span>national, regional and multi-employer feeds</span></li>
   </ul>
   <p>Every listing links back to the original posting. The index doesn't host applications: <code>application_url</code> always points at the source.</p>
 </section>
@@ -265,40 +265,40 @@
       <caption>Largest countries</caption>
       <thead><tr><th>Country</th><th>Listings</th></tr></thead>
       <tbody>
-        <tr><td>Germany</td><td>990,055</td></tr>
-        <tr><td>United States</td><td>294,406</td></tr>
-        <tr><td>Switzerland</td><td>53,993</td></tr>
-        <tr><td>Sweden</td><td>52,781</td></tr>
-        <tr><td>Czechia</td><td>40,359</td></tr>
-        <tr><td>United Kingdom</td><td>38,266</td></tr>
-        <tr><td>Belgium</td><td>27,931</td></tr>
-        <tr><td>Nigeria</td><td>26,824</td></tr>
-        <tr><td>France</td><td>24,525</td></tr>
-        <tr><td>India</td><td>23,943</td></tr>
-        <tr><td>Canada</td><td>22,487</td></tr>
-        <tr><td>Poland</td><td>22,056</td></tr>
+        <tr><td>Germany</td><td>990,090</td></tr>
+        <tr><td>United States</td><td>300,034</td></tr>
+        <tr><td>Sweden</td><td>53,475</td></tr>
+        <tr><td>Switzerland</td><td>53,431</td></tr>
+        <tr><td>Czechia</td><td>40,352</td></tr>
+        <tr><td>United Kingdom</td><td>40,316</td></tr>
+        <tr><td>Belgium</td><td>27,947</td></tr>
+        <tr><td>Nigeria</td><td>27,719</td></tr>
+        <tr><td>France</td><td>24,579</td></tr>
+        <tr><td>India</td><td>24,031</td></tr>
+        <tr><td>Canada</td><td>22,583</td></tr>
+        <tr><td>Poland</td><td>21,380</td></tr>
       </tbody>
     </table></div>
     <div class="table"><table class="num">
       <caption>Africa</caption>
       <thead><tr><th>Country</th><th>Listings</th></tr></thead>
       <tbody>
-        <tr><td>Nigeria</td><td>26,824</td></tr>
-        <tr><td>Kenya</td><td>4,612</td></tr>
-        <tr><td>Egypt</td><td>3,940</td></tr>
+        <tr><td>Nigeria</td><td>27,719</td></tr>
+        <tr><td>Kenya</td><td>4,773</td></tr>
+        <tr><td>Egypt</td><td>3,941</td></tr>
         <tr><td>South Africa</td><td>3,123</td></tr>
-        <tr><td>Ghana</td><td>1,989</td></tr>
-        <tr><td>Uganda</td><td>1,629</td></tr>
-        <tr><td>Morocco</td><td>1,133</td></tr>
-        <tr><td>Tunisia</td><td>514</td></tr>
-        <tr><td>Mauritius</td><td>234</td></tr>
-        <tr><td>Ethiopia</td><td>231</td></tr>
-        <tr><td>Rwanda</td><td>143</td></tr>
+        <tr><td>Ghana</td><td>1,988</td></tr>
+        <tr><td>Uganda</td><td>1,631</td></tr>
+        <tr><td>Morocco</td><td>1,141</td></tr>
+        <tr><td>Tunisia</td><td>518</td></tr>
+        <tr><td>Mauritius</td><td>236</td></tr>
+        <tr><td>Ethiopia</td><td>234</td></tr>
+        <tr><td>Rwanda</td><td>144</td></tr>
         <tr><td>Tanzania</td><td>115</td></tr>
       </tbody>
     </table></div>
   </div>
-  <p>Listings name 232 countries and territories (ISO 3166-1 codes, plus Kosovo), but many have only a handful: 204 have at least 10 listings, 119 at least 100 and 63 at least 1,000. About 150,000 listings (8%) name no country, so a <code>country</code> filter doesn't return them. A listing that names several countries counts in each. Employer career sites supply most of the coverage outside the countries with a national source.</p>
+  <p>Listings name 232 countries and territories (ISO 3166-1 codes, plus Kosovo), but many have only a handful: 204 have at least 10 listings, 119 at least 100 and 63 at least 1,000. About 143,000 listings (7%) name no country, so a <code>country</code> filter doesn't return them. A listing that names several countries counts in each. Employer career sites supply most of the coverage outside the countries with a national source.</p>
 </section>
 
 <section id="sources">
@@ -330,8 +330,17 @@
       <tr><td><code>nelex</code></td><td>NELEX</td><td>Nigeria</td><td>Daily</td></tr>
     </tbody>
   </table></div>
+  <h3>Multi-employer feeds</h3>
+  <div class="table"><table>
+    <thead><tr><th>Scope</th><th>Source</th><th>Country</th><th>Re-read</th></tr></thead>
+    <tbody>
+      <tr><td><code>workable</code></td><td>Workable job board feed</td><td>Worldwide</td><td>Daily</td></tr>
+      <tr><td><code>reliefweb</code></td><td>ReliefWeb (humanitarian jobs)</td><td>Worldwide</td><td>Daily</td></tr>
+      <tr><td><code>nycjobs</code></td><td>NYC Jobs (City of New York)</td><td>United States</td><td>Daily</td></tr>
+    </tbody>
+  </table></div>
   <h3>Employer career sites</h3>
-  <p>15,574 employers' own job boards, re-read every 6 hours: Greenhouse, Ashby, Lever, SmartRecruiters, Teamtailor, Personio, BambooHR, Breezy HR and Workable. Their scope is <code>provider:board</code>.</p>
+  <p>15,506 employers' own job boards, re-read every 6 hours: Greenhouse, Ashby, Lever, SmartRecruiters, Teamtailor, Personio, BambooHR, Breezy HR and Workable. Their scope is <code>provider:board</code>.</p>
 </section>
 
 <section id="rules">
